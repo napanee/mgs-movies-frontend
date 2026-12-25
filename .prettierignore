@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules
+dist
+.output
+.nitro
+src/routeTree.gen.ts
+coverage
+
+# Generated lockfiles - never reformat
+pnpm-lock.yaml
+
+# Husky internals
+.husky/_
+
+# Misc
+*.local
+
+# Copy of the API schema
+schema.graphql

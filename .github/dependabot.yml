@@ -1,31 +1,66 @@
 version: 2
 updates:
-  - package-ecosystem: 'npm'
-    directory: '/'
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: 'weekly'
-      time: '05:00'
-    target-branch: 'develop'
+      interval: weekly
     groups:
-      dependencies:
-        update-types:
-          - 'minor'
-          - 'patch'
+      github-actions:
+        patterns:
+          - '*'
 
-  - package-ecosystem: 'docker'
-    directory: '/'
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: 'weekly'
-      time: '05:00'
-    target-branch: 'develop'
+      interval: weekly
     groups:
-      dependencies:
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@tanstack/*'
+          - '@types/react'
+          - '@types/react-dom'
         update-types:
-          - 'minor'
-          - 'patch'
+          - major
+          - minor
+          - patch
 
-  - package-ecosystem: 'github-actions'
-    directory: '/'
+      vite:
+        patterns:
+          - 'vite'
+          - '@vitejs/*'
+          - 'vite-plugin-*'
+          - 'nitro'
+        update-types:
+          - major
+          - minor
+          - patch
+
+      typescript-and-linting:
+        patterns:
+          - 'typescript'
+          - 'typescript-eslint'
+          - 'eslint'
+          - '@eslint/*'
+          - '@stylistic/*'
+          - 'eslint-plugin-*'
+          - 'eslint-config-*'
+          - 'eslint-import-resolver-*'
+          - 'oxlint'
+          - 'prettier'
+          - 'globals'
+        update-types:
+          - major
+          - minor
+          - patch
+
+      npm-misc:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: /deployment
     schedule:
-      interval: 'monthly'
-      time: '05:00'
+      interval: weekly

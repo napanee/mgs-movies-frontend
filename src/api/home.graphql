@@ -1,0 +1,12 @@
+query home {
+	movies(limit: 10, order: RELEASE_DATE_DESC, filter: STAGEABLE) {
+		edges {
+			node {
+				id
+				title
+				backdropUrl
+				logoUrl
+			}
+		}
+	}
+}
