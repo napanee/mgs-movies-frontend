@@ -1,0 +1,15 @@
+{
+	"plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+	"env": {
+		"browser": true,
+		"node": true,
+		"es2024": true
+	},
+	"categories": {
+		"correctness": "error"
+	},
+	"rules": {
+		"react-hooks/exhaustive-deps": "warn"
+	},
+	"ignorePatterns": [".output", ".nitro", "coverage", "src/graphql/generated.ts", "src/routeTree.gen.ts"]
+}

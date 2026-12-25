@@ -1,0 +1,51 @@
+@font-face {
+	font-display: fallback;
+	font-family: Nunito;
+	font-weight: 100 900;
+	font-style: normal;
+	src: url('../assets/fonts/NunitoVFBeta.woff2') format('woff2');
+}
+
+:root {
+	--border-radius: 4px;
+
+	--color-black: #222831;
+	--color-white: #ffffff;
+	--color-primary: #726a95;
+	--color-primary-contrast: #ffffff;
+	--color-secondary: #709fb0;
+	--color-secondary-contrast: #ffffff;
+
+	--swiper-index: 1;
+	--swiper-color: #ffffff;
+	--swiper-pagination-color-inactive: rgba(255, 255, 255, 0.4);
+	--swiper-pagination-index: 10;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+:focus {
+	outline: none;
+}
+
+html {
+	overflow-x: hidden;
+}
+
+body {
+	margin: 0;
+	width: 100vw;
+	font-family: Nunito, Verdana, Arial, sans-serif;
+	font-variation-settings: 'wght' 100;
+	line-height: 1.5;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-font-smoothing: antialiased;
+}
+
+img {
+	max-width: 100%;
+}

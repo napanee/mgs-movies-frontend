@@ -1,0 +1,202 @@
+type Query {
+  genre(id: Int, name: String): genreNode
+  genres(limit: Int, offset: Int! = 0, order: GenresOrderByEnum! = NAME_ASC): genreConnection!
+  movie(id: Int, title: String): movieNode
+  movies(limit: Int! = 10, offset: Int! = 0, order: MoviesOrderEnum! = TITLE_ASC, filter: MoviesFilterEnum): movieConnection!
+  person(id: Int, name: String): personNode
+  people(limit: Int, offset: Int! = 0, order: PeopleOrderByEnum! = NAME_ASC): personConnection!
+  actors(limit: Int, offset: Int! = 0, order: PeopleOrderByEnum! = NAME_ASC): personConnection!
+  directors(limit: Int, offset: Int! = 0, order: PeopleOrderByEnum! = NAME_ASC): personConnection!
+}
+
+type genreNode {
+  id: Int!
+  name: String!
+  movies: [movieNode]
+}
+
+type movieNode {
+  id: Int!
+  title: String!
+  titleOriginal: String!
+  tmdb: Int!
+  runtime: Int
+  releaseDate: String!
+  overview: String
+  backdropUrl: String
+  logoUrl: String
+  posterUrl: String
+  cast: [actorNode]
+  directors: [directorNode]
+  genres: [genreNode]
+}
+
+type actorNode {
+  id: Int!
+  name: String!
+  biography: String
+  birthday: String
+  deathday: String
+  placeOfBirth: String
+  imageUrl: String
+  character: String!
+}
+
+type directorNode {
+  id: Int!
+  name: String!
+  biography: String
+  birthday: String
+  deathday: String
+  placeOfBirth: String
+  imageUrl: String
+}
+
+type genreConnection {
+  edges: [genreEdge!]!
+  pageInfo: pageInfo!
+  totalCount: Int!
+}
+
+type genreEdge {
+  node: genreNode!
+}
+
+type pageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+}
+
+enum GenresOrderByEnum {
+  NAME_ASC
+  NAME_DESC
+}
+
+type movieConnection {
+  edges: [movieEdge!]!
+  pageInfo: pageInfo!
+  totalCount: Int!
+}
+
+type movieEdge {
+  node: movieNode!
+}
+
+enum MoviesOrderEnum {
+  TITLE_ASC
+  TITLE_DESC
+  RUNTIME_ASC
+  RUNTIME_DESC
+  RELEASE_DATE_ASC
+  RELEASE_DATE_DESC
+}
+
+enum MoviesFilterEnum {
+  STAGEABLE
+}
+
+type personNode {
+  id: Int!
+  name: String!
+  biography: String
+  birthday: String
+  deathday: String
+  placeOfBirth: String
+  imageUrl: String
+  filmography: [filmographyNode]
+}
+
+union filmographyNode = filmographyActorNode | filmographyDirectorNode
+
+type filmographyActorNode {
+  id: Int!
+  title: String!
+  titleOriginal: String!
+  tmdb: Int!
+  runtime: Int
+  releaseDate: String!
+  overview: String
+  backdropUrl: String
+  logoUrl: String
+  posterUrl: String
+  cast: [actorNode]
+  directors: [directorNode]
+  genres: [genreNode]
+  character: String!
+}
+
+type filmographyDirectorNode {
+  id: Int!
+  title: String!
+  titleOriginal: String!
+  tmdb: Int!
+  runtime: Int
+  releaseDate: String!
+  overview: String
+  backdropUrl: String
+  logoUrl: String
+  posterUrl: String
+  cast: [actorNode]
+  directors: [directorNode]
+  genres: [genreNode]
+}
+
+type personConnection {
+  edges: [personEdge!]!
+  pageInfo: pageInfo!
+  totalCount: Int!
+}
+
+type personEdge {
+  node: personNode!
+}
+
+enum PeopleOrderByEnum {
+  NAME_ASC
+  NAME_DESC
+}
+
+type Mutation {
+  movieCreate(tmdb: Int!): movieCreatePayload
+  movieDelete(id: Int!): movieDeletePayload
+  movieUpdate(id: Int!, input: movieUpdateInput!): movieUpdatePayload
+  movieRefetch(id: Int!, input: movieRefetchInput): movieRefetchPayload
+}
+
+type movieCreatePayload {
+  movie: movieNode!
+  ok: Boolean!
+  errors: [errorNode!]
+}
+
+type errorNode {
+  field: String!
+  message: String!
+}
+
+type movieDeletePayload {
+  ok: Boolean!
+  errors: [errorNode!]
+}
+
+type movieUpdatePayload {
+  movie: movieNode
+  ok: Boolean!
+  errors: [errorNode!]
+}
+
+input movieUpdateInput {
+  backdrop: String
+  logo: String
+  poster: String
+}
+
+type movieRefetchPayload {
+  movie: movieNode
+  ok: Boolean!
+  errors: [errorNode!]
+}
+
+input movieRefetchInput {
+  withImages: Boolean = false
+}

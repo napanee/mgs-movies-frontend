@@ -1,34 +1,23 @@
-import type {CodegenConfig} from '@graphql-codegen/cli';
-
+import type { CodegenConfig } from '@graphql-codegen/cli';
 
 const config: CodegenConfig = {
 	overwrite: true,
-	schema: 'https://api.movies.martingschneider.de/graphql',
-	documents: 'client/js/**/*.graphql',
+	// Copy of the API schema. Update it with `pnpm generate:schema` in mgs-movies-service.
+	schema: 'schema.graphql',
+	documents: 'src/**/*.graphql',
 	generates: {
-		'./client/js/graphql-types.ts': {
-			plugins: ['typescript'],
+		'src/graphql/generated.ts': {
+			plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
 			config: {
 				skipTypename: true,
 				avoidOptionals: {
 					field: true,
-					inputValue: true,
+					inputValue: false,
 					defaultValue: true,
 				},
 				scalars: {
 					ID: 'number',
 				},
-			},
-		},
-		'./': {
-			preset: 'near-operation-file',
-			presetConfig: {
-				baseTypesPath: './client/js/graphql-types.ts',
-				extension: '.helper.ts',
-			},
-			plugins: ['typescript-operations', 'typescript-react-apollo'],
-			config: {
-				skipTypename: true,
 			},
 		},
 	},
