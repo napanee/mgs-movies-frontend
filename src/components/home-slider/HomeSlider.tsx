@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react';
-
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
@@ -26,6 +25,16 @@ interface HomeSliderProps {
 
 export function HomeSlider({ slides }: HomeSliderProps) {
 	const style = { '--delay': `${DELAY}ms`, '--speed': `${SPEED}ms` } as CSSProperties;
+	const firstBackdropRef = useRef<HTMLImageElement>(null);
+	// Other slides load after the first backdrop, so they don't compete with it for bandwidth.
+	const [isFirstBackdropLoaded, setIsFirstBackdropLoaded] = useState(false);
+
+	useEffect(() => {
+		// Already loaded before hydration, so onLoad will not fire.
+		if (firstBackdropRef.current?.complete) {
+			setIsFirstBackdropLoaded(true);
+		}
+	}, []);
 
 	return (
 		<div className={styles.slider} style={style}>
@@ -37,26 +46,37 @@ export function HomeSlider({ slides }: HomeSliderProps) {
 				pagination
 				speed={SPEED}
 			>
-				{slides.map((slide, index) => (
-					<SwiperSlide key={slide.id}>
-						<img
-							alt=""
-							className={styles.backdrop}
-							fetchPriority={index === 0 ? 'high' : undefined}
-							loading={index === 0 ? 'eager' : 'lazy'}
-							sizes={BACKDROP_SIZES}
-							src={slide.backdrop.src}
-							srcSet={slide.backdrop.srcSet}
-						/>
-						<img
-							alt={slide.title}
-							className={styles.logo}
-							sizes={LOGO_SIZES}
-							src={slide.logo.src}
-							srcSet={slide.logo.srcSet}
-						/>
-					</SwiperSlide>
-				))}
+				{slides.map((slide, index) => {
+					const isFirst = index === 0;
+
+					return (
+						<SwiperSlide key={slide.id}>
+							{(isFirst || isFirstBackdropLoaded) && (
+								<>
+									<img
+										alt=""
+										className={styles.backdrop}
+										fetchPriority={isFirst ? 'high' : undefined}
+										loading={isFirst ? 'eager' : 'lazy'}
+										onLoad={isFirst ? () => setIsFirstBackdropLoaded(true) : undefined}
+										ref={isFirst ? firstBackdropRef : undefined}
+										sizes={BACKDROP_SIZES}
+										src={slide.backdrop.src}
+										srcSet={slide.backdrop.srcSet}
+									/>
+									<img
+										alt={slide.title}
+										className={styles.logo}
+										loading={isFirst ? 'eager' : 'lazy'}
+										sizes={LOGO_SIZES}
+										src={slide.logo.src}
+										srcSet={slide.logo.srcSet}
+									/>
+								</>
+							)}
+						</SwiperSlide>
+					);
+				})}
 			</Swiper>
 		</div>
 	);
