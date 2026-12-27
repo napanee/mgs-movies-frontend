@@ -3,15 +3,20 @@ import type { CSSProperties } from 'react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
+import type { ImageSources } from '~/api/image';
+
 import styles from './HomeSlider.module.css';
 
 const DELAY = 3500;
 const SPEED = 1000;
+// Rendered widths from the CSS. A 16:9 backdrop covering 75vh is 133vh wide.
+const BACKDROP_SIZES = 'max(100vw, 133vh)';
+const LOGO_SIZES = 'clamp(300px, 50vw, 500px)';
 
 export interface Slide {
-	backdropUrl: string;
+	backdrop: ImageSources;
 	id: number;
-	logoUrl: string;
+	logo: ImageSources;
 	title: string;
 }
 
@@ -39,9 +44,17 @@ export function HomeSlider({ slides }: HomeSliderProps) {
 							className={styles.backdrop}
 							fetchPriority={index === 0 ? 'high' : undefined}
 							loading={index === 0 ? 'eager' : 'lazy'}
-							src={slide.backdropUrl}
+							sizes={BACKDROP_SIZES}
+							src={slide.backdrop.src}
+							srcSet={slide.backdrop.srcSet}
 						/>
-						<img alt={slide.title} className={styles.logo} src={slide.logoUrl} />
+						<img
+							alt={slide.title}
+							className={styles.logo}
+							sizes={LOGO_SIZES}
+							src={slide.logo.src}
+							srcSet={slide.logo.srcSet}
+						/>
 					</SwiperSlide>
 				))}
 			</Swiper>
