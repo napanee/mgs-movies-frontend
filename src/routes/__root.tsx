@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 
+import fontUrl from '~/assets/fonts/NunitoVFBeta.woff2?url';
 import appCss from '~/styles/global.css?url';
 
 export const Route = createRootRoute({
@@ -11,7 +12,11 @@ export const Route = createRootRoute({
 			{ name: 'viewport', content: 'width=device-width, initial-scale=1' },
 			{ title: 'Movies' },
 		],
-		links: [{ rel: 'stylesheet', href: appCss }],
+		links: [
+			// Starts the font download in parallel to the CSS that references it.
+			{ rel: 'preload', href: fontUrl, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+			{ rel: 'stylesheet', href: appCss },
+		],
 	}),
 	component: RootComponent,
 	notFoundComponent: () => (
