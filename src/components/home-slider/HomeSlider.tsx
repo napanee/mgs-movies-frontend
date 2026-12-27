@@ -11,9 +11,13 @@ const SPEED = 1000;
 // Rendered widths from the CSS. A 16:9 backdrop covering 75vh is 133vh wide.
 const BACKDROP_SIZES = 'max(100vw, 133vh)';
 const LOGO_SIZES = 'clamp(300px, 50vw, 500px)';
+// Narrow screens get a 2:3 crop instead of the 16:9 backdrop, which is mostly cut off there.
+const PORTRAIT_MEDIA = '(max-aspect-ratio: 3/5)';
+const PORTRAIT_SIZES = 'max(100vw, 50vh)';
 
 export interface Slide {
 	backdrop: ImageSources;
+	backdropPortrait: ImageSources;
 	id: number;
 	logo: ImageSources;
 	title: string;
@@ -53,17 +57,20 @@ export function HomeSlider({ slides }: HomeSliderProps) {
 						<SwiperSlide key={slide.id}>
 							{(isFirst || isFirstBackdropLoaded) && (
 								<>
-									<img
-										alt=""
-										className={styles.backdrop}
-										fetchPriority={isFirst ? 'high' : undefined}
-										loading={isFirst ? 'eager' : 'lazy'}
-										onLoad={isFirst ? () => setIsFirstBackdropLoaded(true) : undefined}
-										ref={isFirst ? firstBackdropRef : undefined}
-										sizes={BACKDROP_SIZES}
-										src={slide.backdrop.src}
-										srcSet={slide.backdrop.srcSet}
-									/>
+									<picture>
+										<source media={PORTRAIT_MEDIA} sizes={PORTRAIT_SIZES} srcSet={slide.backdropPortrait.srcSet} />
+										<img
+											alt=""
+											className={styles.backdrop}
+											fetchPriority={isFirst ? 'high' : undefined}
+											loading={isFirst ? 'eager' : 'lazy'}
+											onLoad={isFirst ? () => setIsFirstBackdropLoaded(true) : undefined}
+											ref={isFirst ? firstBackdropRef : undefined}
+											sizes={BACKDROP_SIZES}
+											src={slide.backdrop.src}
+											srcSet={slide.backdrop.srcSet}
+										/>
+									</picture>
 									<img
 										alt={slide.title}
 										className={styles.logo}
