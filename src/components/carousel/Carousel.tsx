@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import styles from './Carousel.module.css';
@@ -69,15 +70,18 @@ export function Carousel({ children, title }: CarouselProps) {
 		setIsDragging(false);
 	};
 
-	// One click scrolls exactly one page, so the next group of items starts at the left edge.
+	// One click scrolls exactly one group of items, so the next group starts at the left edge of the content.
 	const scrollByPage = (direction: -1 | 1) => {
 		const list = listRef.current;
+		const firstItem = list?.firstElementChild;
 
-		if (list) {
-			const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+		if (list && firstItem) {
+			const listStyle = getComputedStyle(list);
+			const gap = parseFloat(listStyle.columnGap) || 0;
+			const itemsPerView = parseInt(listStyle.getPropertyValue('--items-per-view'), 10) || 1;
 
 			list.scrollBy({
-				left: direction * (list.clientWidth + gap),
+				left: direction * itemsPerView * (firstItem.getBoundingClientRect().width + gap),
 				behavior: prefersReducedMotion() ? 'instant' : 'smooth',
 			});
 		}
@@ -92,11 +96,13 @@ export function Carousel({ children, title }: CarouselProps) {
 				{canScrollBack && (
 					<button
 						aria-label={`${title}: zurück blättern`}
-						className={`${styles.button} ${styles.back}`}
+						className={`${styles.edge} ${styles.back}`}
 						onClick={() => scrollByPage(-1)}
 						type="button"
 					>
-						‹
+						<span className={styles.pill}>
+							<ChevronLeft size={20} />
+						</span>
 					</button>
 				)}
 				<ul
@@ -112,11 +118,13 @@ export function Carousel({ children, title }: CarouselProps) {
 				{canScrollForward && (
 					<button
 						aria-label={`${title}: weiter blättern`}
-						className={`${styles.button} ${styles.forward}`}
+						className={`${styles.edge} ${styles.forward}`}
 						onClick={() => scrollByPage(1)}
 						type="button"
 					>
-						›
+						<span className={styles.pill}>
+							<ChevronRight size={20} />
+						</span>
 					</button>
 				)}
 			</div>

@@ -17,8 +17,13 @@
 	font-variation-settings: 'wght' 200;
 }
 
+/* The bands use the full width. Their lists start at the edge of the 1272px content, so the neighbouring
+   images reach into the margins on both sides. */
 .main {
+	--page-padding: max(24px, (100cqw - 2000px) / 2);
+
 	display: flex;
+	container-type: inline-size;
 	flex-direction: column;
 	gap: 24px;
 	padding-block: 32px;

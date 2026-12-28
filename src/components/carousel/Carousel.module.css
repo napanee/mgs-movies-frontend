@@ -4,25 +4,56 @@
 
 .heading {
 	margin: 0 0 12px;
+	padding-inline: var(--page-padding);
 	font-size: 20px;
 	font-variation-settings: 'wght' 200;
 }
 
 .viewport {
+	/* The list spans the whole window width. The images start inset from the edge, and a sliver of the
+	   previous and the next image shows on the sides.
+	   Items per view: whole images are shown, 4 on desktop. cqw is the width of the band container. */
+	--items-per-view: 2;
+	--item-gap: 16px;
+	--item-sliver: 20px;
+	/* Sliver plus gap: the space between the window edge and the first image of a scrolled group. */
+	--edge-width: calc(var(--item-sliver) + var(--item-gap));
+	--item-width: calc(
+		(100cqw - 2 * var(--item-sliver) - (var(--items-per-view) + 1) * var(--item-gap)) / var(--items-per-view)
+	);
+
 	position: relative;
+
+	@media (min-width: 720px) {
+		--items-per-view: 3;
+	}
+
+	@media (min-width: 1000px) {
+		--items-per-view: 4;
+	}
+
+	/* Wide screens show more images, so they stay about 310 to 335px wide. */
+	@media (min-width: 1700px) {
+		--items-per-view: 5;
+	}
+
+	@media (min-width: 2100px) {
+		--items-per-view: 6;
+	}
+
+	@media (min-width: 2500px) {
+		--items-per-view: 7;
+	}
 }
 
 .list {
-	/* Items per view: whole images are shown. Phones show 2 plus a peek of the neighbours instead. */
-	--items-per-view: 2;
-	--item-gap: 16px;
-	--item-width: calc((100% - (var(--items-per-view) - 1) * var(--item-gap)) / var(--items-per-view));
-
 	display: flex;
 	gap: var(--item-gap);
 	overflow-x: auto;
 	margin: 0;
-	padding: 0;
+	/* Same inset as in a scrolled group, so the images do not shift under the buttons. */
+	padding: 0 var(--edge-width);
+	scroll-padding-inline-start: var(--edge-width);
 	list-style: none;
 	scroll-snap-type: x mandatory;
 	/* No scrollbar: the buttons, dragging and swiping scroll the list. */
@@ -31,24 +62,6 @@
 
 	&::-webkit-scrollbar {
 		display: none;
-	}
-
-	/* Phones: the list reaches the screen edges (page padding is 24px), so the images next to the visible
-	   ones are cut off by the edge. Two images plus a 36px peek of the third fit between the paddings. */
-	@media (max-width: 719px) {
-		--item-width: calc((100% - 44px) / 2);
-
-		margin-inline: -24px;
-		padding-inline: 24px;
-		scroll-padding-inline: 24px;
-	}
-
-	@media (min-width: 720px) {
-		--items-per-view: 3;
-	}
-
-	@media (min-width: 1000px) {
-		--items-per-view: 4;
 	}
 }
 
@@ -59,20 +72,19 @@
 	user-select: none;
 }
 
-.button {
+/* Translucent strip over the sliver next to the first image, the pill sits on its inner edge. */
+.edge {
 	position: absolute;
-	top: 50%;
+	top: 0;
+	bottom: 0;
 	z-index: 1;
-	width: 44px;
-	height: 44px;
-	translate: 0 -50%;
-	border: 1px solid #5a6272;
-	border-radius: 50%;
-	background: rgba(13, 15, 19, 0.75);
+	width: var(--edge-width);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: rgba(13, 15, 19, 0.55);
 	color: var(--color-text);
 	cursor: pointer;
-	font-size: 24px;
-	line-height: 1;
 
 	/* Touch devices scroll by swiping. */
 	@media (max-width: 719px) {
@@ -80,15 +92,49 @@
 	}
 
 	&:hover {
-		background: rgba(13, 15, 19, 0.92);
-		border-color: var(--color-accent);
+		background: rgba(13, 15, 19, 0.75);
+	}
+
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+.pill {
+	position: absolute;
+	top: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 56px;
+	translate: 0 -50%;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.14);
+	backdrop-filter: blur(10px);
+
+	.edge:hover & {
+		background: rgba(255, 255, 255, 0.28);
+	}
+
+	.edge:focus-visible & {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
 	}
 }
 
 .back {
-	left: 8px;
+	left: 0;
+
+	& .pill {
+		right: -14px;
+	}
 }
 
 .forward {
-	right: 8px;
+	right: 0;
+
+	& .pill {
+		left: -14px;
+	}
 }
