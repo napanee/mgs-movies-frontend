@@ -1,0 +1,64 @@
+import { createServerFn } from '@tanstack/react-start';
+
+import type { ImageSources } from '~/api/image';
+import { getImageSources } from '~/api/image';
+import { getApiUrl } from '~/config.server';
+import { query } from '~/graphql/client.server';
+import { BandDocument } from '~/graphql/generated';
+
+const BAND_SIZE = 20;
+const BACKDROP_WIDTHS = [342, 500, 780];
+
+interface BandConfig {
+	// Genre name as stored in the API; without it the band lists all movies.
+	genre?: string;
+	id: string;
+	title: string;
+}
+
+const BANDS: BandConfig[] = [
+	{ id: 'recent', title: 'Zuletzt hinzugefügt' },
+	{ id: 'action', title: 'Action', genre: 'Action' },
+	{ id: 'comedy', title: 'Komödie', genre: 'Komödie' },
+	{ id: 'thriller', title: 'Thriller', genre: 'Thriller' },
+];
+
+export interface BandMovie {
+	backdrop: ImageSources;
+	id: number;
+	title: string;
+}
+
+export interface Band {
+	id: string;
+	movies: BandMovie[];
+	title: string;
+}
+
+export const getBands = createServerFn({ method: 'GET' }).handler(async (): Promise<Band[]> => {
+	const apiUrl = getApiUrl();
+	const bands = await Promise.all(
+		BANDS.map(async ({ genre, id, title }) => {
+			const { movies } = await query(BandDocument, { genre, limit: BAND_SIZE });
+
+			return {
+				id,
+				title,
+				movies: movies.edges.flatMap(({ node }) =>
+					node.logoBackdropUrl
+						? [
+								{
+									id: node.id,
+									title: node.title,
+									backdrop: getImageSources(`${apiUrl}${node.logoBackdropUrl}`, BACKDROP_WIDTHS),
+								},
+							]
+						: []
+				),
+			};
+		})
+	);
+
+	// A genre without matching movies would only show an empty band.
+	return bands.filter((band) => band.movies.length > 0);
+});

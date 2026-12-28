@@ -1,11 +1,17 @@
 .slider {
 	position: relative;
+	overflow: hidden;
+	width: 100%;
+	aspect-ratio: 21 / 9;
+	min-height: 240px;
+	border-radius: 16px;
+	background: var(--color-field);
 
 	& :global(.swiper) {
 		overflow: hidden;
 		margin: auto;
-		width: 100vw;
-		height: 75vh;
+		width: 100%;
+		height: 100%;
 	}
 
 	& :global(.swiper-wrapper) {
@@ -106,7 +112,10 @@
 
 .logo {
 	position: absolute;
-	bottom: clamp(50px, 3vw, 5rem);
-	left: clamp(50px, 3vw, 5rem);
-	width: clamp(300px, 50%, 500px);
+	bottom: 40px;
+	left: 32px;
+	width: min(50%, 500px);
+	max-height: 50%;
+	object-fit: contain;
+	object-position: left bottom;
 }

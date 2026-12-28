@@ -1,0 +1,25 @@
+.header,
+.slider,
+.main {
+	box-sizing: border-box;
+	margin: 0 auto;
+	max-width: 1320px;
+	padding-inline: 24px;
+}
+
+.header {
+	padding-block: 16px;
+}
+
+.title {
+	margin: 0;
+	font-size: 22px;
+	font-variation-settings: 'wght' 200;
+}
+
+.main {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding-block: 32px;
+}

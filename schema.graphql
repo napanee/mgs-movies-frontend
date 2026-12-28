@@ -2,7 +2,7 @@ type Query {
   genre(id: Int, name: String): genreNode
   genres(limit: Int, offset: Int! = 0, order: GenresOrderByEnum! = NAME_ASC): genreConnection!
   movie(id: Int, title: String): movieNode
-  movies(limit: Int! = 10, offset: Int! = 0, order: MoviesOrderEnum! = TITLE_ASC, filter: MoviesFilterEnum): movieConnection!
+  movies(limit: Int! = 10, offset: Int! = 0, order: MoviesOrderEnum! = TITLE_ASC, filter: MoviesFilterEnum, genre: String): movieConnection!
   person(id: Int, name: String): personNode
   people(limit: Int, offset: Int! = 0, order: PeopleOrderByEnum! = NAME_ASC): personConnection!
   actors(limit: Int, offset: Int! = 0, order: PeopleOrderByEnum! = NAME_ASC): personConnection!
@@ -23,7 +23,9 @@ type movieNode {
   runtime: Int
   releaseDate: String!
   overview: String
+  isStaged: Boolean!
   backdropUrl: String
+  logoBackdropUrl: String
   logoUrl: String
   posterUrl: String
   cast: [actorNode]
@@ -89,10 +91,13 @@ enum MoviesOrderEnum {
   RUNTIME_DESC
   RELEASE_DATE_ASC
   RELEASE_DATE_DESC
+  CREATED_AT_DESC
 }
 
 enum MoviesFilterEnum {
   STAGEABLE
+  STAGED
+  LOGO_BACKDROP
 }
 
 type personNode {
@@ -116,7 +121,9 @@ type filmographyActorNode {
   runtime: Int
   releaseDate: String!
   overview: String
+  isStaged: Boolean!
   backdropUrl: String
+  logoBackdropUrl: String
   logoUrl: String
   posterUrl: String
   cast: [actorNode]
@@ -133,7 +140,9 @@ type filmographyDirectorNode {
   runtime: Int
   releaseDate: String!
   overview: String
+  isStaged: Boolean!
   backdropUrl: String
+  logoBackdropUrl: String
   logoUrl: String
   posterUrl: String
   cast: [actorNode]
@@ -157,7 +166,7 @@ enum PeopleOrderByEnum {
 }
 
 type Mutation {
-  movieCreate(tmdb: Int!): movieCreatePayload
+  movieCreate(tmdb: Int!, input: movieUpdateInput): movieCreatePayload
   movieDelete(id: Int!): movieDeletePayload
   movieUpdate(id: Int!, input: movieUpdateInput!): movieUpdatePayload
   movieRefetch(id: Int!, input: movieRefetchInput): movieRefetchPayload
@@ -174,6 +183,14 @@ type errorNode {
   message: String!
 }
 
+input movieUpdateInput {
+  isStaged: Boolean
+  backdrop: String
+  logo: String
+  logoBackdrop: String
+  poster: String
+}
+
 type movieDeletePayload {
   ok: Boolean!
   errors: [errorNode!]
@@ -183,12 +200,6 @@ type movieUpdatePayload {
   movie: movieNode
   ok: Boolean!
   errors: [errorNode!]
-}
-
-input movieUpdateInput {
-  backdrop: String
-  logo: String
-  poster: String
 }
 
 type movieRefetchPayload {

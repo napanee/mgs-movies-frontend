@@ -8,16 +8,12 @@ import styles from './HomeSlider.module.css';
 
 const DELAY = 3500;
 const SPEED = 1000;
-// Rendered widths from the CSS. A 16:9 backdrop covering 75vh is 133vh wide.
-const BACKDROP_SIZES = 'max(100vw, 133vh)';
-const LOGO_SIZES = 'clamp(300px, 50vw, 500px)';
-// Narrow screens get a 2:3 crop instead of the 16:9 backdrop, which is mostly cut off there.
-const PORTRAIT_MEDIA = '(max-aspect-ratio: 3/5)';
-const PORTRAIT_SIZES = 'max(100vw, 50vh)';
+// Rendered widths from the CSS: the slider fills the 1320px page minus 2 × 24px padding.
+const BACKDROP_SIZES = '(min-width: 1320px) 1272px, calc(100vw - 48px)';
+const LOGO_SIZES = '(min-width: 1320px) 500px, 50vw';
 
 export interface Slide {
 	backdrop: ImageSources;
-	backdropPortrait: ImageSources;
 	id: number;
 	logo: ImageSources;
 	title: string;
@@ -58,7 +54,6 @@ export function HomeSlider({ slides }: HomeSliderProps) {
 							{(isFirst || isFirstBackdropLoaded) && (
 								<>
 									<picture>
-										<source media={PORTRAIT_MEDIA} sizes={PORTRAIT_SIZES} srcSet={slide.backdropPortrait.srcSet} />
 										<img
 											alt=""
 											className={styles.backdrop}

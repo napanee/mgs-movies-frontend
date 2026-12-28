@@ -1,0 +1,14 @@
+.item {
+	flex: none;
+	width: calc((100% - (var(--items-per-view) - 1) * var(--item-gap)) / var(--items-per-view));
+	scroll-snap-align: start;
+}
+
+.backdrop {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border-radius: 12px;
+	background: var(--color-field);
+	object-fit: cover;
+}

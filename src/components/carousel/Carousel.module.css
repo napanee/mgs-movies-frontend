@@ -1,0 +1,79 @@
+.carousel {
+	min-width: 0;
+}
+
+.heading {
+	margin: 0 0 12px;
+	font-size: 20px;
+	font-variation-settings: 'wght' 200;
+}
+
+.viewport {
+	position: relative;
+}
+
+.list {
+	/* Items per view: whole images are shown, fewer per row on narrow screens. */
+	--items-per-view: 1;
+	--item-gap: 16px;
+
+	display: flex;
+	gap: var(--item-gap);
+	overflow-x: auto;
+	margin: 0;
+	padding: 0 0 12px;
+	list-style: none;
+	scroll-snap-type: x mandatory;
+	scrollbar-color: var(--color-border) transparent;
+	scrollbar-width: thin;
+	cursor: grab;
+
+	@media (min-width: 480px) {
+		--items-per-view: 2;
+	}
+
+	@media (min-width: 720px) {
+		--items-per-view: 3;
+	}
+
+	@media (min-width: 1000px) {
+		--items-per-view: 4;
+	}
+}
+
+/* Snapping would fight the pointer while dragging. */
+.dragging {
+	cursor: grabbing;
+	scroll-snap-type: none;
+	user-select: none;
+}
+
+/* Centered on the images, not on the scrollbar area below them. */
+.button {
+	position: absolute;
+	top: calc(50% - 6px);
+	z-index: 1;
+	width: 44px;
+	height: 44px;
+	translate: 0 -50%;
+	border: 1px solid #5a6272;
+	border-radius: 50%;
+	background: rgba(13, 15, 19, 0.75);
+	color: var(--color-text);
+	cursor: pointer;
+	font-size: 24px;
+	line-height: 1;
+
+	&:hover {
+		background: rgba(13, 15, 19, 0.92);
+		border-color: var(--color-accent);
+	}
+}
+
+.back {
+	left: 8px;
+}
+
+.forward {
+	right: 8px;
+}

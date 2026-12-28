@@ -10,6 +10,7 @@
 		"start": "node .output/server/index.mjs",
 		"generate:graphql": "graphql-codegen --config codegen.ts",
 		"typecheck": "tsc",
+		"test": "node --test",
 		"lint": "oxlint && eslint .",
 		"lint:fix": "oxlint --fix && eslint . --fix",
 		"format": "prettier --write .",

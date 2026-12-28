@@ -1,15 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { getBands } from '~/api/bands';
 import { getHomeSlides } from '~/api/home';
-import { HomeSlider } from '~/components/home-slider/HomeSlider';
+import { HomePage } from '~/components/home/HomePage';
 
 export const Route = createFileRoute('/')({
-	loader: () => getHomeSlides(),
+	loader: async () => {
+		const [slides, bands] = await Promise.all([getHomeSlides(), getBands()]);
+
+		return { slides, bands };
+	},
 	component: Home,
 });
 
 function Home() {
-	const slides = Route.useLoaderData();
+	const { slides, bands } = Route.useLoaderData();
 
-	return <HomeSlider slides={slides} />;
+	return <HomePage bands={bands} slides={slides} />;
 }

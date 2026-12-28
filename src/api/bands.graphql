@@ -1,0 +1,11 @@
+query band($genre: String, $limit: Int!) {
+	movies(limit: $limit, order: CREATED_AT_DESC, filter: LOGO_BACKDROP, genre: $genre) {
+		edges {
+			node {
+				id
+				title
+				logoBackdropUrl
+			}
+		}
+	}
+}

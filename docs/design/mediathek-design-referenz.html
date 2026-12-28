@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<title>Meine Mediathek</title>
+		<script src="./support.js"></script>
+	</head>
+	<body>
+		<x-dc>
+			<helmet>
+				<link
+					rel="stylesheet"
+					href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+				/>
+				<style>
+					body {
+						margin: 0;
+						background: #0d0f13;
+					}
+					.kachel {
+						position: relative;
+						justify-content: flex-start;
+					}
+					.kachel.offen::before {
+						content: '';
+						position: absolute;
+						inset: -8px -8px -8px -8px;
+						z-index: -1;
+						background: #262b36;
+						border-radius: 16px 16px 0 0;
+						animation: einblenden 0.3s ease-out;
+					}
+					.kachel.offen i {
+						position: absolute;
+						bottom: -11px;
+						width: 8px;
+						height: 11px;
+						animation: einblenden 0.3s ease-out;
+					}
+					.kachel.offen i:first-of-type {
+						left: -16px;
+						background: radial-gradient(circle at 0 0, transparent 7.5px, #262b36 8px);
+					}
+					.kachel.offen i:last-of-type {
+						right: -16px;
+						background: radial-gradient(circle at 100% 0, transparent 7.5px, #262b36 8px);
+					}
+					.kachel.links i:first-of-type,
+					.kachel.rechts i:last-of-type {
+						display: none;
+					}
+					.kachel.offen.gleitet::before,
+					.kachel.offen.gleitet i {
+						animation: none;
+					}
+					.detail {
+						overflow: hidden;
+					}
+					.detail.auf {
+						animation: aufklappen 0.4s ease-out;
+					}
+					.detail.zu {
+						animation: zuklappen 0.2s ease-in forwards;
+					}
+					.detail.wechsel > div {
+						animation: einblenden 0.25s ease-out;
+					}
+					@keyframes aufklappen {
+						from {
+							max-height: 0;
+							opacity: 0;
+						}
+						to {
+							max-height: 700px;
+							opacity: 1;
+						}
+					}
+					@keyframes zuklappen {
+						from {
+							max-height: 700px;
+							opacity: 1;
+						}
+						to {
+							max-height: 0;
+							opacity: 0;
+						}
+					}
+					@keyframes einblenden {
+						from {
+							opacity: 0;
+						}
+						to {
+							opacity: 1;
+						}
+					}
+					@media (prefers-reduced-motion: reduce) {
+						.detail,
+						.detail > div,
+						.kachel::before,
+						.kachel i {
+							animation: none !important;
+						}
+					}
+					a {
+						color: #f2b544;
+					}
+					a:hover {
+						color: #ffd27a;
+					}
+					button,
+					select,
+					input {
+						font: inherit;
+					}
+				</style>
+			</helmet>
+			<div
+				style="min-height: 100%; background: #0d0f13; color: #eceef2; font-family: Inter, sans-serif; font-size: 14px"
+			>
+				<header
+					style="
+						display: flex;
+						flex-wrap: wrap;
+						align-items: center;
+						gap: 16px;
+						max-width: 1320px;
+						margin: 0 auto;
+						padding: 16px 24px;
+						box-sizing: border-box;
+					"
+				>
+					<div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; margin-right: auto">
+						Meine Mediathek
+					</div>
+					<input
+						aria-label="Titel suchen"
+						placeholder="Titel suchen …"
+						value="{{ q }}"
+						onChange="{{ onQ }}"
+						style="
+							width: 280px;
+							max-width: 100%;
+							height: 44px;
+							box-sizing: border-box;
+							padding: 0 16px;
+							border-radius: 8px;
+							border: 1px solid #2c313b;
+							background: #171a21;
+							color: #eceef2;
+						"
+					/>
+				</header>
+
+				<section
+					aria-label="Neu in der Sammlung"
+					style="max-width: 1320px; margin: 0 auto; padding: 0 24px; box-sizing: border-box"
+				>
+					<div
+						style="
+							position: relative;
+							aspect-ratio: 21 / 9;
+							min-height: 240px;
+							border-radius: 16px;
+							overflow: hidden;
+							background: linear-gradient(120deg, #173a5e, #1f6f8b 55%, #14233b);
+						"
+					>
+						<div
+							style="
+								position: absolute;
+								inset: 0;
+								background: linear-gradient(0deg, rgba(13, 15, 19, 0.92), rgba(13, 15, 19, 0) 65%);
+							"
+						></div>
+						<div style="position: absolute; left: 32px; right: 32px; bottom: 24px">
+							<div style="color: #c5cad3">Hier sitzt dein bestehender Image-Slider</div>
+							<h1 style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.1">
+								Aquaman: Lost Kingdom
+							</h1>
+						</div>
+					</div>
+				</section>
+
+				<main style="max-width: 1320px; margin: 0 auto; padding: 24px; box-sizing: border-box">
+					<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+						<div style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #171a21">
+							<sc-for list="{{ types }}" as="t" hint-placeholder-count="3">
+								<button
+									aria-pressed="{{ t.on }}"
+									onClick="{{ t.pick }}"
+									style="height: 44px; padding: 0 20px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600; background: {{ t.bg }}; color: {{ t.fg }}"
+								>
+									{{ t.label }}
+								</button>
+							</sc-for>
+						</div>
+						<select
+							aria-label="Quelle"
+							value="{{ src }}"
+							onChange="{{ onSrc }}"
+							style="
+								height: 44px;
+								padding: 0 12px;
+								border-radius: 8px;
+								border: 1px solid #2c313b;
+								background: #171a21;
+								color: #eceef2;
+							"
+						>
+							<option value="">Quelle: alle</option>
+							<option value="Blu-ray">Blu-ray</option>
+							<option value="Plex">Plex</option>
+						</select>
+						<select
+							aria-label="Genre"
+							value="{{ genre }}"
+							onChange="{{ onGenre }}"
+							style="
+								height: 44px;
+								padding: 0 12px;
+								border-radius: 8px;
+								border: 1px solid #2c313b;
+								background: #171a21;
+								color: #eceef2;
+							"
+						>
+							<option value="">Genre: alle</option>
+							<option value="Action">Action</option>
+							<option value="Drama">Drama</option>
+							<option value="Sci-Fi">Sci-Fi</option>
+							<option value="Animation">Animation</option>
+							<option value="Horror">Horror</option>
+						</select>
+						<select
+							aria-label="Sortierung"
+							value="{{ sort }}"
+							onChange="{{ onSort }}"
+							style="
+								height: 44px;
+								padding: 0 12px;
+								margin-left: auto;
+								border-radius: 8px;
+								border: 1px solid #2c313b;
+								background: #171a21;
+								color: #eceef2;
+							"
+						>
+							<option value="neu">Zuletzt hinzugefügt</option>
+							<option value="az">Titel A–Z</option>
+							<option value="za">Titel Z–A</option>
+							<option value="jahr">Erscheinungsjahr, neueste</option>
+							<option value="alt">Erscheinungsjahr, älteste</option>
+						</select>
+					</div>
+
+					<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 16px 0; color: #a3a9b5">
+						<span id="liste" aria-live="polite">{{ count }} Titel · Seite {{ page }} von {{ pages }}</span>
+						<button
+							onClick="{{ reset }}"
+							style="min-height: 44px; border: 0; background: none; color: #f2b544; cursor: pointer; padding: 0"
+						>
+							Filter zurücksetzen
+						</button>
+					</div>
+
+					<div
+						style="
+							display: grid;
+							grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+							grid-auto-flow: row dense;
+							position: relative;
+							z-index: 0;
+							padding: 0 8px;
+							overflow-anchor: none;
+							gap: 16px 16px;
+						"
+					>
+						<sc-for list="{{ items }}" as="m" hint-placeholder-count="12">
+							<button
+								class="kachel {{ m.cls }}"
+								aria-label="{{ m.title }}, {{ m.year }}, {{ m.genre }}, {{ m.source }}"
+								title="{{ m.title }}"
+								aria-expanded="{{ m.selected }}"
+								onClick="{{ m.open }}"
+								style="
+									display: flex;
+									flex-direction: column;
+									gap: 8px;
+									padding: 0;
+									border: 0;
+									background: none;
+									color: #eceef2;
+									text-align: left;
+									cursor: pointer;
+								"
+							>
+								<span
+									style="display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 12px; background: {{ m.color }}"
+								></span>
+								<i aria-hidden="true"></i><i aria-hidden="true"></i>
+							</button>
+							<sc-if value="{{ m.selected }}" hint-placeholder-val="{{ false }}">
+								<section
+									class="detail {{ phase }}"
+									aria-label="Details zu {{ m.title }}"
+									style="grid-column: 1 / -1; margin: -8px -8px 0; border-radius: {{ radius }}; background: #262b36"
+								>
+									<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px">
+										<div
+											style="
+												flex: 1 1 360px;
+												min-width: 0;
+												display: flex;
+												flex-direction: column;
+												gap: 12px;
+												align-items: flex-start;
+											"
+										>
+											<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px">
+												{{ m.title }}
+											</h2>
+											<div style="color: #a3a9b5">{{ m.meta }} · {{ m.length }} · {{ m.source }}</div>
+											<p style="margin: 0; max-width: 680px; line-height: 1.6; color: #c5cad3">{{ m.plot }}</p>
+											<div style="color: #a3a9b5">Regie: [Name] · Besetzung: [Namen]</div>
+											<div style="color: #a3a9b5">Bild und Ton: [Auflösung] · [Tonspuren] · [Untertitel]</div>
+											<sc-if value="{{ m.isSeries }}" hint-placeholder-val="{{ false }}">
+												<div style="display: flex; flex-wrap: wrap; gap: 8px">
+													<span style="padding: 8px 12px; border-radius: 8px; background: #343a47"
+														>Staffel 1 · [Folgen]</span
+													>
+													<span style="padding: 8px 12px; border-radius: 8px; background: #343a47"
+														>Staffel 2 · [Folgen]</span
+													>
+												</div>
+											</sc-if>
+										</div>
+										<button
+											onClick="{{ close }}"
+											style="
+												height: 44px;
+												padding: 0 20px;
+												align-self: flex-start;
+												border-radius: 8px;
+												border: 1px solid #5a6272;
+												background: none;
+												color: #eceef2;
+												cursor: pointer;
+											"
+										>
+											Schließen
+										</button>
+									</div>
+								</section>
+							</sc-if>
+						</sc-for>
+					</div>
+					<nav
+						aria-label="Seiten"
+						style="
+							display: flex;
+							flex-wrap: wrap;
+							justify-content: center;
+							align-items: center;
+							gap: 8px;
+							margin-top: 32px;
+						"
+					>
+						<sc-for list="{{ pager }}" as="p" hint-placeholder-count="7">
+							<button
+								aria-label="{{ p.aria }}"
+								disabled="{{ p.off }}"
+								onClick="{{ p.go }}"
+								style="min-width: 44px; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #2c313b; cursor: pointer; background: {{ p.bg }}; color: {{ p.fg }}"
+							>
+								{{ p.label }}
+							</button>
+						</sc-for>
+						<select
+							aria-label="Titel pro Seite"
+							value="{{ size }}"
+							onChange="{{ onSize }}"
+							style="
+								height: 44px;
+								padding: 0 12px;
+								margin-left: 16px;
+								border-radius: 8px;
+								border: 1px solid #2c313b;
+								background: #171a21;
+								color: #eceef2;
+							"
+						>
+							<option value="24">24 pro Seite</option>
+							<option value="36">36 pro Seite</option>
+							<option value="72">72 pro Seite</option>
+						</select>
+					</nav>
+					<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+						<p style="color: #a3a9b5">Kein Titel passt zu diesen Filtern.</p>
+					</sc-if>
+				</main>
+			</div>
+		</x-dc>
+		<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3200}}'>
+			class Component extends DCLogic {
+			state = { type: '', src: '', genre: '', sort: 'neu', q: '', sel: null, page: 1, size: 36, phase: 'auf', edge: '', slide: false };
+			edgeOf(tile) {
+			if (!tile || !tile.offsetParent) return '';
+			const left = tile.offsetLeft <= 10;
+			const right = tile.offsetLeft + tile.offsetWidth >= tile.offsetParent.clientWidth - 10;
+			return (left ? 'links ' : '') + (right ? 'rechts' : '');
+			}
+			componentDidMount() {
+			this.onResize = () => this.setState({ edge: this.edgeOf(document.querySelector('.kachel.offen')) });
+			window.addEventListener('resize', this.onResize);
+			}
+			componentDidUpdate() {
+			if (this.state.phase !== 'wechsel') return;
+			const timing = { duration: 250, easing: 'ease-in-out' };
+			const tile = document.querySelector('.kachel.offen');
+			if (this.fromX && tile) {
+			const frames = [{ transform: 'translateX(' + this.fromX + 'px)' }, { transform: 'translateX(0)' }];
+			this.fromX = null;
+			tile.animate(frames, { ...timing, pseudoElement: '::before' });
+			tile.querySelectorAll('i').forEach((corner) => corner.animate(frames, timing));
+			}
+			const box = document.querySelector('.detail');
+			if (this.fromHeight && box) {
+			const from = this.fromHeight;
+			this.fromHeight = null;
+			box.animate([{ height: from + 'px' }, { height: box.offsetHeight + 'px' }], timing);
+			}
+			}
+			componentWillUnmount() {
+			window.removeEventListener('resize', this.onResize);
+			clearTimeout(this.timer);
+			cancelAnimationFrame(this.frame);
+			}
+			hold(tile) {
+			cancelAnimationFrame(this.frame);
+			if (!tile || !tile.getBoundingClientRect) return;
+			const top = tile.getBoundingClientRect().top;
+			const end = performance.now() + 700;
+			const step = () => {
+			if (!tile.isConnected) return;
+			const shift = tile.getBoundingClientRect().top - top;
+			if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' });
+			if (performance.now() < end) this.frame = requestAnimationFrame(step);
+			};
+			this.frame = requestAnimationFrame(step);
+			}
+			toggle(title, tile) {
+			clearTimeout(this.timer);
+			this.hold(tile);
+			const next = title === this.state.sel ? null : title;
+			const edge = next ? this.edgeOf(tile) : '';
+			if (!this.state.sel) return this.setState({ sel: next, edge, phase: 'auf', slide: false });
+			const open = document.querySelector('.kachel.offen');
+			const sameRow = !!(next && tile && open && tile.offsetTop === open.offsetTop);
+			const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			if (sameRow) {
+			const box = document.querySelector('.detail');
+			this.fromHeight = !calm && box ? box.offsetHeight : null;
+			this.fromX = !calm ? open.offsetLeft - tile.offsetLeft : null;
+			return this.setState({ sel: next, edge, phase: 'wechsel', slide: true });
+			}
+			this.setState({ phase: 'zu' });
+			this.timer = setTimeout(() => this.setState({ sel: next, edge, phase: 'auf', slide: false }), calm ? 0 : 200);
+			}
+			renderVals() {
+			const s = this.state;
+			const raw = [
+			['Aquaman: Lost Kingdom',2023,'Film','Action','Plex','#1d5a73'],
+			['Dark',2017,'Serie','Sci-Fi','Plex','#2b3440'],
+			['Oppenheimer',2023,'Film','Drama','Blu-ray','#7a3b17'],
+			['Severance',2022,'Serie','Drama','Plex','#1f5c55'],
+			['Indiana Jones und das Rad des Schicksals',2023,'Film','Action','Blu-ray','#6b5320'],
+			['Spider-Man: Across the Spider-Verse',2023,'Film','Animation','Blu-ray','#6d2358'],
+			['The Last of Us',2023,'Serie','Drama','Blu-ray','#3f4a2a'],
+			['John Wick: Kapitel 4',2023,'Film','Action','Plex','#4a2468'],
+			['Nope',2022,'Film','Horror','Blu-ray','#35506b'],
+			['Andor',2022,'Serie','Sci-Fi','Plex','#5a3a32'],
+			['Thor: Love and Thunder',2022,'Film','Action','Plex','#80263a'],
+			['Jurassic World: Ein neues Zeitalter',2022,'Film','Action','Blu-ray','#2d5233'],
+			['Breaking Bad',2008,'Serie','Drama','Blu-ray','#2f5a1f'],
+			['Top Gun: Maverick',2022,'Film','Action','Blu-ray','#8a4a1c'],
+			['The Bear',2022,'Serie','Drama','Plex','#24456e'],
+			['Doctor Strange in the Multiverse of Madness',2022,'Film','Action','Plex','#6e1f24']
+			];
+			const genres = ['Action','Drama','Sci-Fi','Animation','Horror'];
+			const colors = ['#1d5a73','#7a3b17','#1f5c55','#4a2468','#35506b','#80263a','#2d5233','#24456e'];
+			let films = raw.filter((r) => r[2] === 'Film').length, series = raw.length - films;
+			for (let i = 0; films < 800 || series < 300; i++) {
+			const isFilm = films < 800 && (series >= 300 || i % 11 < 8);
+			const no = isFilm ? ++films : ++series;
+			raw.push([(isFilm ? 'Beispielfilm ' : 'Beispielserie ') + String(no).padStart(3, '0'), 1980 + (i * 7) % 46, isFilm ? 'Film' : 'Serie', genres[i % 5], i % 3 ? 'Plex' : 'Blu-ray', colors[i % 8]]);
+			}
+			let list = raw.map(([title, year, type, genre, source, color]) => ({
+			title, year, type, genre, source, color,
+			meta: year + ' · ' + type + ' · ' + genre,
+			badge: source === 'Plex' ? '#f2b544' : '#7cc4ff',
+			isSeries: type === 'Serie',
+			plot: Array(1 + (title.length % 4) * 3).fill('Platzhalter für die Handlung dieses Titels.').join(' '),
+			length: type === 'Serie' ? '[Anzahl Staffeln]' : '[Laufzeit]',
+			selected: s.sel === title,
+			cls: s.sel === title ? 'offen ' + s.edge + (s.slide ? ' gleitet' : '') : '',
+			open: (e) => this.toggle(title, e.currentTarget)
+			}));
+			list = list.filter((m) => (!s.type || m.type === s.type) && (!s.src || m.source === s.src) && (!s.genre || m.genre === s.genre) && m.title.toLowerCase().includes(s.q.toLowerCase()));
+			const by = { az: (a, b) => a.title.localeCompare(b.title, 'de'), za: (a, b) => b.title.localeCompare(a.title, 'de'), jahr: (a, b) => b.year - a.year, alt: (a, b) => a.year - b.year };
+			if (by[s.sort]) list.sort(by[s.sort]);
+			const total = list.length;
+			const pages = Math.max(1, Math.ceil(total / s.size));
+			const page = Math.min(s.page, pages);
+			const goTo = (n) => () => {
+			this.setState({ page: n, sel: null });
+			document.getElementById('liste')?.scrollIntoView();
+			};
+			const nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+			const button = (label, n, aria, off, on) => ({ label, aria, off, go: goTo(n), bg: on ? '#f2b544' : '#171a21', fg: on ? '#14100a' : off ? '#6b7280' : '#eceef2' });
+			const pager = [button('‹', page - 1, 'Vorherige Seite', page === 1, false)];
+			nums.forEach((n, i) => {
+			if (i && n - nums[i - 1] > 1) pager.push(button('…', Math.floor((n + nums[i - 1]) / 2), 'Seiten überspringen', false, false));
+			pager.push(button(String(n), n, 'Seite ' + n, false, n === page));
+			});
+			pager.push(button('›', page + 1, 'Nächste Seite', page === pages, false));
+			const types = [['Alles',''],['Filme','Film'],['Serien','Serie']].map(([label, v]) => ({
+			label, on: s.type === v, bg: s.type === v ? '#f2b544' : 'transparent', fg: s.type === v ? '#14100a' : '#c5cad3',
+			pick: () => this.setState({ type: v, page: 1, sel: null })
+			}));
+			return {
+			types, items: list.slice((page - 1) * s.size, page * s.size), count: total, empty: total === 0,
+			page, pages, pager, size: String(s.size),
+			onSize: (e) => this.setState({ size: Number(e.target.value), page: 1, sel: null }),
+			q: s.q, src: s.src, genre: s.genre, sort: s.sort,
+			onQ: (e) => this.setState({ q: e.target.value, page: 1, sel: null }),
+			onSrc: (e) => this.setState({ src: e.target.value, page: 1, sel: null }),
+			onGenre: (e) => this.setState({ genre: e.target.value, page: 1, sel: null }),
+			onSort: (e) => this.setState({ sort: e.target.value, page: 1, sel: null }),
+			reset: () => this.setState({ type: '', src: '', genre: '', q: '', page: 1, sel: null }),
+			phase: s.phase,
+			radius: (s.edge.includes('links') ? '0 ' : '16px ') + (s.edge.includes('rechts') ? '0 ' : '16px ') + '16px 16px',
+			close: () => this.toggle(null)
+			};
+			}
+			}
+		</script>
+	</body>
+</html>

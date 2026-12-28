@@ -116,10 +116,10 @@ export default defineConfig(
 		rules: { 'react-refresh/only-export-components': 'off' },
 	},
 
-	// Tests lean on loosely-typed mocks.
+	// Tests lean on loosely-typed mocks; node:test suites return promises that the runner awaits.
 	{
 		files: ['**/*.test.{ts,tsx}'],
-		rules: { '@typescript-eslint/no-unsafe-assignment': 'off' },
+		rules: { '@typescript-eslint/no-unsafe-assignment': 'off', '@typescript-eslint/no-floating-promises': 'off' },
 	},
 
 	// This config re-exports plugin defaults under named identifiers.
