@@ -2,8 +2,8 @@ import type { BandMovie } from '~/api/bands';
 
 import styles from './BandItem.module.css';
 
-// Matches the items per view of the carousel: 4 on the 1272px wide desktop layout, down to 1 on phones.
-const ITEM_SIZES = '(min-width: 1000px) 306px, (min-width: 720px) 33vw, (min-width: 480px) 50vw, 100vw';
+// Matches the items per view of the carousel: 4 on the 1272px wide desktop layout, 3 on tablets and 2 on phones.
+const ITEM_SIZES = '(min-width: 1000px) 306px, (min-width: 720px) 33vw, calc((100vw - 92px) / 2)';
 
 interface BandItemProps {
 	movie: BandMovie;

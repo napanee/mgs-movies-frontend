@@ -13,23 +13,34 @@
 }
 
 .list {
-	/* Items per view: whole images are shown, fewer per row on narrow screens. */
-	--items-per-view: 1;
+	/* Items per view: whole images are shown. Phones show 2 plus a peek of the neighbours instead. */
+	--items-per-view: 2;
 	--item-gap: 16px;
+	--item-width: calc((100% - (var(--items-per-view) - 1) * var(--item-gap)) / var(--items-per-view));
 
 	display: flex;
 	gap: var(--item-gap);
 	overflow-x: auto;
 	margin: 0;
-	padding: 0 0 12px;
+	padding: 0;
 	list-style: none;
 	scroll-snap-type: x mandatory;
-	scrollbar-color: var(--color-border) transparent;
-	scrollbar-width: thin;
+	/* No scrollbar: the buttons, dragging and swiping scroll the list. */
+	scrollbar-width: none;
 	cursor: grab;
 
-	@media (min-width: 480px) {
-		--items-per-view: 2;
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* Phones: the list reaches the screen edges (page padding is 24px), so the images next to the visible
+	   ones are cut off by the edge. Two images plus a 36px peek of the third fit between the paddings. */
+	@media (max-width: 719px) {
+		--item-width: calc((100% - 44px) / 2);
+
+		margin-inline: -24px;
+		padding-inline: 24px;
+		scroll-padding-inline: 24px;
 	}
 
 	@media (min-width: 720px) {
@@ -48,10 +59,9 @@
 	user-select: none;
 }
 
-/* Centered on the images, not on the scrollbar area below them. */
 .button {
 	position: absolute;
-	top: calc(50% - 6px);
+	top: 50%;
 	z-index: 1;
 	width: 44px;
 	height: 44px;
@@ -63,6 +73,11 @@
 	cursor: pointer;
 	font-size: 24px;
 	line-height: 1;
+
+	/* Touch devices scroll by swiping. */
+	@media (max-width: 719px) {
+		display: none;
+	}
 
 	&:hover {
 		background: rgba(13, 15, 19, 0.92);

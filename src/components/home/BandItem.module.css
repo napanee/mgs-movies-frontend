@@ -1,6 +1,6 @@
 .item {
 	flex: none;
-	width: calc((100% - (var(--items-per-view) - 1) * var(--item-gap)) / var(--items-per-view));
+	width: var(--item-width);
 	scroll-snap-align: start;
 }
 
