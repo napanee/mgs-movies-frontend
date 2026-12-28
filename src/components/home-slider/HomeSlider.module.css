@@ -4,8 +4,12 @@
 	width: 100%;
 	aspect-ratio: 21 / 9;
 	min-height: 240px;
-	border-radius: 16px;
 	background: var(--color-field);
+
+	/* Rounded corners only where the stage does not touch the window edges. */
+	@media (min-width: 2000px) {
+		border-radius: 16px;
+	}
 
 	& :global(.swiper) {
 		overflow: hidden;

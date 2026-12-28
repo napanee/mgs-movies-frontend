@@ -1,10 +1,15 @@
-.header,
-.slider,
-.main {
+/* The page content is at most 1272px wide (1320px minus 2 × 24px padding). */
+.header {
 	box-sizing: border-box;
 	margin: 0 auto;
-	max-width: 1320px;
+	max-width: 2000px;
 	padding-inline: 24px;
+}
+
+/* The stage uses the full width up to 2000px. */
+.slider {
+	margin: 0 auto;
+	max-width: 2000px;
 }
 
 .header {

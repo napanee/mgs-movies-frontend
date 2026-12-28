@@ -8,9 +8,9 @@ import styles from './HomeSlider.module.css';
 
 const DELAY = 3500;
 const SPEED = 1000;
-// Rendered widths from the CSS: the slider fills the 1320px page minus 2 × 24px padding.
-const BACKDROP_SIZES = '(min-width: 1320px) 1272px, calc(100vw - 48px)';
-const LOGO_SIZES = '(min-width: 1320px) 500px, 50vw';
+// Rendered widths from the CSS: the slider fills the window up to 2000px.
+const BACKDROP_SIZES = '(min-width: 2000px) 2000px, 100vw';
+const LOGO_SIZES = '(min-width: 1000px) 500px, 50vw';
 
 export interface Slide {
 	backdrop: ImageSources;
